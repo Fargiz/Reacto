@@ -1,0 +1,7 @@
+/* The long description brings its own design. This only clears top.gg's box around it. */
+.entity-content-wrapper {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}

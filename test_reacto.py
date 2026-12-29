@@ -534,9 +534,13 @@ def test_web_pages():
                                    ("/terms/", "html"), ("/privacy/", "html"), ("/style.css", "css")):
                     async with http.get(path) as res:
                         assert res.status == 200 and kind in res.content_type
-                for path in ("/.env", "/../.env", "/reacto.py"):
+                async with http.get("/topgg/description.txt") as res:  # top.gg's edit page may read this
+                    assert res.status == 200 and res.headers["Access-Control-Allow-Origin"] == "https://top.gg"
+                async with http.get("/privacy/") as res:
+                    assert "Access-Control-Allow-Origin" not in res.headers
+                for path in ("/.env", "/../.env", "/reacto.py", "/topgg/", "/topgg/../../.env", "/topgg/%2e%2e/%2e%2e/reacto.py"):
                     async with http.get(path) as res:
-                        assert res.status == 404
+                        assert res.status in (403, 404)
         finally:
             await runner.cleanup()
     asyncio.run(run())

@@ -340,6 +340,13 @@ async def start_web(host: str, port: int) -> web.AppRunner:
     # /terms and /privacy redirect to the address with the slash
     app = web.Application(middlewares=[web.normalize_path_middleware()])
     app.add_routes([web.get(path, page(filename)) for path, filename in PAGES.items()])
+    app.add_routes([web.static("/topgg", os.path.join(BASE_DIR, "web", "topgg"))])  # pictures for the bot lists
+
+    async def allow_topgg(request: web.Request, response: web.StreamResponse) -> None:
+        if request.path.startswith("/topgg/"):  # top.gg's edit page reads its text from here
+            response.headers["Access-Control-Allow-Origin"] = "https://top.gg"
+
+    app.on_response_prepare.append(allow_topgg)
     runner = web.AppRunner(app, access_log=None)
     await runner.setup()
     await web.TCPSite(runner, host, port).start()
