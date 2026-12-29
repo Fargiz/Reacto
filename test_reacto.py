@@ -435,7 +435,7 @@ def test_people_s_emojis_stay_theirs(monkeypatch):
     call(r.r_mode, inter, ch, KW, "⚡", "💾")
     for text in (said(inter), words(r.list_card(inter.guild))):
         assert "⚡" in text and "`💾`" in text and "\ue000" not in text
-        assert "<:rc_keyword:" in text and "<:rc_export:" not in text
+        assert "<:rx_keyword:" in text and "<:rx_export:" not in text
     assert "✅" in text
 
 

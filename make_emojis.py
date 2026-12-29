@@ -1,4 +1,4 @@
-"""Draws Reacto's own emojis: round badges in the icon's indigo to cyan, with white symbols and its smiley.
+"""Draws Reacto's own emojis: white badges like the icon's face, with symbols in its indigo to blue.
 
     python make_emojis.py   ->  emojis/*.png (128x128), emojis/preview.png and emoji_swap.json
 
@@ -9,12 +9,12 @@ import os
 
 from PIL import Image, ImageDraw, ImageFont
 
-PREFIX = 'rc_'
-TILE = ((44, 24, 150), (0, 160, 228))             # badge, top to bottom
-LINE = (190, 232, 255, 120)                       # thin edge round the badge
-SYMBOL = ((255, 255, 255), (232, 246, 255))       # the symbol
-DETAIL = ((158, 214, 255), (150, 232, 255))       # its small details
-INK = ((34, 18, 128), (0, 84, 176))               # eyes, mouths and cut-outs
+PREFIX = 'rx_'
+TILE = ((255, 255, 255), (226, 241, 255))         # badge, top to bottom
+LINE = ((70, 44, 214), (0, 176, 240))             # edge round the badge
+SYMBOL = ((62, 34, 196), (0, 118, 218))           # the symbol
+DETAIL = ((0, 174, 240), (0, 190, 244))           # its small details
+INK = ((255, 255, 255), (236, 246, 255))          # cut-outs
 
 S, OUT = 512, 128
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,7 +36,9 @@ def make(draw):
     img, mask = Image.new('RGBA', (S, S), (0, 0, 0, 0)), Image.new('L', (S, S), 0)
     ImageDraw.Draw(mask).ellipse([6, 6, S - 6, S - 6], fill=255)
     img.paste(gradient(TILE, 40, S - 40), (0, 0), mask)
-    ImageDraw.Draw(img).ellipse([6, 6, S - 6, S - 6], outline=LINE, width=8)
+    ring = Image.new('L', (S, S), 0)
+    ImageDraw.Draw(ring).ellipse([6, 6, S - 6, S - 6], outline=255, width=22)
+    img.paste(gradient(LINE, 40, S - 40), (0, 0), ring)
     *keys, alpha = layer.split()
     none = Image.new('L', (S, S), 0)
     for key, fill in zip(keys, (gradient(SYMBOL), gradient(DETAIL), gradient(INK))):
@@ -59,24 +61,20 @@ def curve(d, box, a, b, width, fill):
                for t in range(a, b + 1, 5)], width, fill)
 
 
-def head(d):
-    d.ellipse([92, 92, 420, 420], fill=MAIN)
-
-
-def eyes(d, y=222):
-    for x in (194, 318):
-        d.ellipse([x - 27, y - 32, x + 27, y + 32], fill=CUT)
+def eyes(d, y=208):
+    """The badge itself is the face."""
+    for x in (178, 334):
+        d.ellipse([x - 36, y - 44, x + 36, y + 44], fill=MAIN)
 
 
 # ── Drawings ──
 def react(d):
-    d.ellipse([84, 112, 400, 428], fill=MAIN)
-    for x in (180, 296):
-        d.ellipse([x - 26, 222, x + 26, 284], fill=CUT)
-    curve(d, [166, 250, 310, 372], 20, 160, 30, CUT)
-    d.ellipse([296, 60, 456, 220], fill=CUT)
-    stroke(d, [(376, 96), (376, 184)], 32, MAIN)
-    stroke(d, [(332, 140), (420, 140)], 32, MAIN)
+    for x in (152, 284):
+        d.ellipse([x - 34, 198, x + 34, 282], fill=MAIN)
+    curve(d, [122, 232, 330, 400], 15, 165, 42, MAIN)
+    d.ellipse([302, 14, 498, 210], fill=ACC)
+    stroke(d, [(400, 62), (400, 162)], 36, CUT)
+    stroke(d, [(350, 112), (450, 112)], 36, CUT)
 
 
 def check(d):
@@ -84,17 +82,15 @@ def check(d):
 
 
 def sad(d):
-    head(d)
     eyes(d)
-    curve(d, [186, 300, 326, 410], 200, 340, 32, CUT)
+    curve(d, [160, 306, 352, 446], 200, 340, 42, MAIN)
 
 
 def sleepy(d):
-    d.ellipse([84, 122, 390, 428], fill=MAIN)
-    for x in (178, 296):
-        curve(d, [x - 38, 226, x + 38, 286], 15, 165, 26, CUT)
-    d.ellipse([210, 320, 264, 374], fill=CUT)
-    stroke(d, [(336, 84), (420, 84), (336, 174), (420, 174)], 30, ACC)
+    for x in (150, 292):
+        curve(d, [x - 50, 206, x + 50, 288], 15, 165, 36, MAIN)
+    d.ellipse([184, 334, 258, 408], fill=MAIN)
+    stroke(d, [(318, 92), (414, 92), (318, 192), (414, 192)], 36, ACC)
 
 
 def ignored(d):

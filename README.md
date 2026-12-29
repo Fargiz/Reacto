@@ -43,7 +43,7 @@ python reacto.py
 
 Optional settings, such as where data is saved, are listed at the top of `reacto.py`.
 
-**The bot's own emojis are optional.** Without them it uses normal ones. To use them, upload the `rc_` pictures from `emojis` on your app's Emojis page, then make `emoji_ids.json` with their IDs: `{"rc_ok": "123", ...}`.
+**The bot's own emojis are optional.** Without them it uses normal ones. To use them, upload the `rx_` pictures from `emojis` on your app's Emojis page, then make `emoji_ids.json` with their IDs: `{"rx_ok": "123", ...}`.
 
 ## Tests
 
