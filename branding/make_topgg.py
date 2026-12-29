@@ -1,7 +1,7 @@
 """Reacto's top.gg page: words, look and the command list. Pictures come from make_pictures.py.
 
     python make_topgg.py  ->  topgg-description.html, topgg-custom.css, topgg-commands.json, topgg-preview.html (to look at)
-                              ../web/topgg/description.txt, custom.css.txt and commands.txt (top.gg's edit pages read these)"""
+                              ../site/topgg/description.txt, custom.css.txt and commands.txt (top.gg's edit pages read these)"""
 import html, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -9,12 +9,12 @@ ROOT = os.path.dirname(HERE)
 
 # ── This bot: change all of it ───────────────────────────────────────────────
 NAME = 'Reacto'
-SITE = 'https://reacto.95-211-47-57.sslip.io'
+SITE = 'https://reacto-bot.netlify.app'
 ADD = 'https://discord.com/oauth2/authorize?client_id=1092837954466107501'
 SUPPORT = 'https://discord.gg/rRzhp3r4vb'
 PICS = SITE + '/topgg/'
 LOGO = PICS + 'logo.png'
-FONT = ''
+FONT = PICS + 'nunito.woff2'   # Nunito, free under the SIL Open Font License (site/topgg/nunito-license.txt)
 ACCENT, ACCENT2, ON_ACCENT = '#5cc8ff', '#4a35d6', '#ffffff'
 GLOW = '52,92,230'
 
@@ -167,11 +167,11 @@ if __name__ == '__main__':
     page = build()
     assert '\u2014' not in page, 'there is an em dash in the text'
     save('topgg-description.html', page)
-    save('../web/topgg/description.txt', page)
+    save('../site/topgg/description.txt', page)
     save('topgg-custom.css', CUSTOM_CSS)
-    save('../web/topgg/custom.css.txt', CUSTOM_CSS)
+    save('../site/topgg/custom.css.txt', CUSTOM_CSS)
     save('topgg-commands.json', commands())
-    save('../web/topgg/commands.txt', commands())
+    save('../site/topgg/commands.txt', commands())
     save('topgg-preview.html', '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-         '<style>body{margin:0;padding:20px 16px;background:#07081a url(topgg-background.jpg) center/cover fixed}</style>' + page.replace(PICS, '../web/topgg/'))
+         '<style>body{margin:0;padding:20px 16px;background:#07081a url(topgg-background.jpg) center/cover fixed}</style>' + page.replace(PICS, '../site/topgg/'))
     print(f'{len(page):,} characters in topgg-description.html')

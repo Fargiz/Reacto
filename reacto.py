@@ -22,7 +22,6 @@ Commands: /reacto setup | mode | clear | list | cooldown | ignore | pause | resu
 Environment:
   DISCORD_TOKEN     required
   DATA_DIR          optional, where the config and log live (default: this folder)
-  PORT, HOST        optional, serve the pages in web/ (terms, privacy) on this address
   TOPGG_TOKEN       optional, sends the server count to top.gg
   DISCORD_GUILD_ID  optional, only used to remove per-server command copies that
                     older versions registered (they would show up as duplicates)
@@ -47,7 +46,6 @@ from typing import Iterator, List, Optional, Tuple, Union
 import aiohttp
 import discord
 import emoji as emoji_lib
-from aiohttp import web
 from discord import app_commands
 from discord.ext import tasks
 from dotenv import load_dotenv
@@ -330,33 +328,6 @@ def reactions_for(msg: discord.Message, entry: dict) -> List[str]:
     return list(dict.fromkeys(emojis))
 
 
-# ── Web pages (terms and privacy, which Discord requires) ──
-PAGES = {"/": "index.html", "/terms/": "terms.html", "/privacy/": "privacy.html", "/style.css": "style.css"}
-
-
-async def start_web(host: str, port: int) -> web.AppRunner:
-    def page(filename: str):
-        async def handler(_: web.Request) -> web.FileResponse:
-            return web.FileResponse(os.path.join(BASE_DIR, "web", filename))
-        return handler
-
-    # /terms and /privacy redirect to the address with the slash
-    app = web.Application(middlewares=[web.normalize_path_middleware()])
-    app.add_routes([web.get(path, page(filename)) for path, filename in PAGES.items()])
-    app.add_routes([web.static("/topgg", os.path.join(BASE_DIR, "web", "topgg"))])  # pictures for the bot lists
-
-    async def allow_topgg(request: web.Request, response: web.StreamResponse) -> None:
-        if request.path.startswith("/topgg/"):  # top.gg's edit page reads its text from here
-            response.headers["Access-Control-Allow-Origin"] = "https://top.gg"
-
-    app.on_response_prepare.append(allow_topgg)
-    runner = web.AppRunner(app, access_log=None)
-    await runner.setup()
-    await web.TCPSite(runner, host, port).start()
-    log.info("Web pages served on %s:%d", host, port)
-    return runner
-
-
 # ── Server count on top.gg ────────────────────
 async def send_count(http: aiohttp.ClientSession, token: str, bot_id: int, count: int) -> List[int]:
     """Returns the status of each request. The public page still shows the count sent to the older address."""
@@ -368,6 +339,13 @@ async def send_count(http: aiohttp.ClientSession, token: str, bot_id: int, count
                          headers={"Authorization": token}) as res:
         statuses.append(res.status)
     return statuses
+
+
+# ── Joined or left a server ───────────────────
+def server_card(guild: discord.Guild, joined: bool, total: int) -> discord.ui.LayoutView:
+    name = re.sub(r"([\\*_~`|<>\[\]()#])", r"\\\1", guild.name)
+    return card("✅ Joined a server" if joined else "📭 Left a server", fields=[
+        ("Server", raw(name)), ("Members", f"{guild.member_count or 0:,}"), ("Servers now", str(total))])
 
 
 # ── Bot ───────────────────────────────────────
@@ -386,9 +364,6 @@ class Reacto(discord.Client):
 
     async def setup_hook(self) -> None:
         self.add_dynamic_items(CardButton)  # buttons keep working after a restart
-        port = os.getenv("PORT", "")
-        if port.isdigit():
-            await start_web(os.getenv("HOST") or "127.0.0.1", int(port))
         try:
             COMMAND_IDS.update({c.name: c.id for c in await self.tree.sync()})  # makes them clickable in cards
             log.info("Slash commands synced.")
@@ -422,11 +397,25 @@ class Reacto(discord.Client):
         else:
             log.warning("top.gg refused the server count (tries again later): %s", statuses)
 
+    async def tell_owner(self, guild: discord.Guild, joined: bool) -> None:
+        """A private message to the app's owner, when the bot joins or leaves a server."""
+        app = self.application
+        try:
+            owner = await self.fetch_user(app.team.owner_id if app.team else app.owner.id)
+            await owner.send(view=server_card(guild, joined, len(self.guilds)))
+        except discord.HTTPException as exc:
+            log.warning("Couldn't message the owner about a server: %s", exc)
+
+    async def on_guild_join(self, guild: discord.Guild) -> None:
+        log.info("Joined server %s.", guild.id)
+        await self.tell_owner(guild, True)
+
     async def on_guild_remove(self, guild: discord.Guild) -> None:
         if str(guild.id) in config:
             with editing(guild.id) as settings:
                 settings.update(clean_guild({})[0])
             log.info("Removed config for server %s, which I'm no longer in.", guild.id)
+        await self.tell_owner(guild, False)
 
     async def on_guild_channel_delete(self, channel: discord.abc.GuildChannel) -> None:
         if get_entry(channel.guild.id, channel.id):

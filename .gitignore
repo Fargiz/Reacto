@@ -12,3 +12,4 @@ __pycache__/
 venv/
 branding/preview-*.png
 branding/topgg-preview.html
+.netlify/

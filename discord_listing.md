@@ -79,19 +79,19 @@ Every feature is free. Need help? Join the support server.
 |---|---|
 | **Languages** | English |
 | **Support server** | Deen Tazkirah, https://discord.gg/rRzhp3r4vb |
-| **Links** | https://reacto.95-211-47-57.sslip.io, https://top.gg/bot/1092837954466107501, https://reacto.95-211-47-57.sslip.io/privacy/ |
+| **Links** | https://reacto-bot.netlify.app, https://top.gg/bot/1092837954466107501, https://reacto-bot.netlify.app/privacy/ |
 
 Pictures, best one first:
 
-1. https://reacto.95-211-47-57.sslip.io/topgg/1-every.jpeg
-2. https://reacto.95-211-47-57.sslip.io/topgg/2-modes.jpeg
-3. https://reacto.95-211-47-57.sslip.io/topgg/3-random.jpeg
-4. https://reacto.95-211-47-57.sslip.io/topgg/4-where.jpeg
-5. https://reacto.95-211-47-57.sslip.io/topgg/5-pause.jpeg
+1. https://reacto-bot.netlify.app/topgg/1-every.jpeg
+2. https://reacto-bot.netlify.app/topgg/2-modes.jpeg
+3. https://reacto-bot.netlify.app/topgg/3-random.jpeg
+4. https://reacto-bot.netlify.app/topgg/4-where.jpeg
+5. https://reacto-bot.netlify.app/topgg/5-pause.jpeg
 
 ## 6. top.gg's short fields
 
 - **Headline** (at most 140): Adds emoji reactions to messages by itself. Every message, keywords, pictures or one random emoji. Free, and set up with one command.
 - **Accent colour:** #5cc8ff
-- **Support:** rRzhp3r4vb, **Website:** https://reacto.95-211-47-57.sslip.io
+- **Support:** rRzhp3r4vb, **Website:** https://reacto-bot.netlify.app
 - **Categories:** keep the 7 that are there

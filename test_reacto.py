@@ -523,29 +523,6 @@ def test_annotations_exist_at_runtime():
             inspect.get_annotations(obj)
 
 
-# ── web pages ──
-def test_web_pages():
-    async def run():
-        runner = await r.start_web("127.0.0.1", 0)
-        port = runner.addresses[0][1]
-        try:
-            async with aiohttp.ClientSession(f"http://127.0.0.1:{port}") as http:
-                for path, kind in (("/", "html"), ("/terms", "html"), ("/privacy", "html"),
-                                   ("/terms/", "html"), ("/privacy/", "html"), ("/style.css", "css")):
-                    async with http.get(path) as res:
-                        assert res.status == 200 and kind in res.content_type
-                async with http.get("/topgg/description.txt") as res:  # top.gg's edit page may read this
-                    assert res.status == 200 and res.headers["Access-Control-Allow-Origin"] == "https://top.gg"
-                async with http.get("/privacy/") as res:
-                    assert "Access-Control-Allow-Origin" not in res.headers
-                for path in ("/.env", "/../.env", "/reacto.py", "/topgg/", "/topgg/../../.env", "/topgg/%2e%2e/%2e%2e/reacto.py"):
-                    async with http.get(path) as res:
-                        assert res.status in (403, 404)
-        finally:
-            await runner.cleanup()
-    asyncio.run(run())
-
-
 # ── server count on top.gg ──
 def count_bot(monkeypatch, outcomes):
     monkeypatch.setenv("TOPGG_TOKEN", "abc")
@@ -575,4 +552,41 @@ def test_count_is_retried_after_a_failure(monkeypatch):
         for expected in (None, None, 3):
             await r.Reacto.share_count.coro(me)
             assert me.sent_count == expected
+    asyncio.run(run())
+
+
+# ── joined or left a server ──
+def owner_bot(team=None):
+    owner = NS(send=AsyncMock())
+    me = NS(application=NS(team=team, owner=NS(id=5)), guilds=[1, 2], fetch_user=AsyncMock(return_value=owner))
+    me.tell_owner = lambda guild, joined: r.Reacto.tell_owner(me, guild, joined)
+    return me, owner
+
+
+def sent_text(owner):
+    view = owner.send.await_args.kwargs["view"]
+    return "\n".join(i.content for i in view.walk_children() if isinstance(i, discord.ui.TextDisplay))
+
+
+def test_owner_hears_about_joins_and_leaves():
+    async def run():
+        me, owner = owner_bot()
+        guild = NS(id=77, name="[x](http://e.vil) **A** 📭 `/reacto setup`", member_count=1234)
+        await r.Reacto.on_guild_join(me, guild)
+        text = sent_text(owner)
+        me.fetch_user.assert_awaited_with(5)
+        assert "Joined a server" in text and "1,234" in text and "**Servers now** · 2" in text
+        assert r"\[x\]\(http://e.vil\) \*\*A\*\* 📭" in text  # shown as typed: no link, no bold, no swapped emoji
+        r.config["77"] = r.clean_guild({"channels": {"5": {"emojis": ["👍"]}}})[0]
+        await r.Reacto.on_guild_remove(me, guild)
+        assert "Left a server" in sent_text(owner) and "77" not in r.config
+    asyncio.run(run())
+
+
+def test_owner_message_can_fail_and_teams_work():
+    async def run():
+        me, owner = owner_bot(team=NS(owner_id=8))
+        owner.send.side_effect = http_error(discord.Forbidden, 403, 50007)
+        await r.Reacto.on_guild_join(me, NS(id=7, name="A", member_count=None))
+        me.fetch_user.assert_awaited_with(8)
     asyncio.run(run())

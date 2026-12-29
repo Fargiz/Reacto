@@ -1,7 +1,7 @@
 """Draws the pictures for top.gg and Discord's Discovery. The cards and reactions are the bot's real output,
 made by running its own code with made-up names. Needs Pillow and Microsoft Edge.
 
-    python make_pictures.py  ->  ../web/topgg/*.webp and *.jpeg, logo.png, and topgg-background.jpg"""
+    python make_pictures.py  ->  ../site/topgg/*.webp and *.jpeg, logo.png, and topgg-background.jpg"""
 import asyncio, html, pathlib, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace as N
@@ -11,7 +11,7 @@ from PIL import Image
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
-OUT = ROOT / 'web' / 'topgg'
+OUT = ROOT / 'site' / 'topgg'
 EDGE = r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 sys.path.insert(0, str(ROOT))
 import discord

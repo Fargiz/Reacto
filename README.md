@@ -41,6 +41,8 @@ pip install -r requirements.txt
 python reacto.py
 ```
 
+The bot sends its owner a private message when it joins or leaves a server.
+
 Optional settings, such as where data is saved, are listed at the top of `reacto.py`.
 
 **The bot's own emojis are optional.** Without them it uses normal ones. To use them, upload the `rx_` pictures from `emojis` on your app's Emojis page, then make `emoji_ids.json` with their IDs: `{"rx_ok": "123", ...}`.
@@ -54,6 +56,6 @@ python -m pytest
 
 ## Privacy
 
-Message text is only checked to decide on a reaction. It is never saved. The pages in `web` say exactly what is stored.
+Message text is only checked to decide on a reaction. It is never saved. The [privacy policy](https://reacto-bot.netlify.app/privacy/) says exactly what is stored.
 
 Help and questions: [support server](https://discord.gg/rRzhp3r4vb)

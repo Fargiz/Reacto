@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reacto: emoji reactions for Discord, by themselves</title>
+<meta name="description" content="Pick a channel and your emojis. Reacto adds them to new messages by itself. Free, and set up with one command.">
+<meta property="og:title" content="Reacto: emoji reactions for Discord, by themselves">
+<meta property="og:description" content="Pick a channel and your emojis. Reacto adds them to new messages by itself. Free, and set up with one command.">
+<meta property="og:image" content="https://reacto-bot.netlify.app/topgg/1-every.jpeg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070816">
+<link rel="icon" type="image/png" href="/topgg/logo.png">
+<link rel="preload" href="/topgg/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/"><img src="/topgg/logo.png" alt="" width="36" height="36">Reacto</a>
+<nav><a class="opt" href="/#features">Features</a><a class="opt" href="/#commands">Commands</a><a href="https://discord.gg/rRzhp3r4vb">Support</a><a class="btn main" href="https://discord.com/oauth2/authorize?client_id=1092837954466107501">Add to Discord</a></nav></header><main>
+<section class="hero">
+<div class="say"><h1>Every message gets the right emoji</h1>
+<p>Pick a channel and your emojis. Reacto adds them to new messages by itself, so memes, art and good news never sit there without a reaction.</p>
+<p class="btns"><a class="btn main" href="https://discord.com/oauth2/authorize?client_id=1092837954466107501">Add to Discord</a><a class="btn" href="https://discord.gg/rRzhp3r4vb">Support server</a></p>
+<p class="note">Free. Set up with one command. Messages aren't saved.</p></div>
+<div class="demo" id="demo">
+<div class="bar"><b><i>#</i> memes</b><span>Try it here</span></div>
+<ol id="log" aria-live="polite"><li><em class="a">A</em><div><b>Ann</b><p>when the build passes on the first try</p><span class="re"><span class="r">😂 1</span><span class="r">🔥 1</span></span></div></li>
+<li><em class="b">B</em><div><b>Ben</b><p>my cat has joined the meeting</p><span class="re"><span class="r">😂 1</span><span class="r">🔥 1</span></span></div></li></ol>
+<div class="pick" role="group" aria-label="Emojis for every message, up to 3"><button type="button" aria-pressed="true" aria-label="laughing">😂</button><button type="button" aria-pressed="true" aria-label="fire">🔥</button><button type="button" aria-pressed="false" aria-label="heart">❤️</button><button type="button" aria-pressed="false" aria-label="eyes">👀</button><button type="button" aria-pressed="false" aria-label="party">🎉</button><button type="button" aria-pressed="false" aria-label="clapping">👏</button><button type="button" aria-pressed="false" aria-label="hundred">💯</button><button type="button" aria-pressed="false" aria-label="crying">😭</button></div>
+<form><label class="hide" for="msg">Your message</label><input id="msg" maxlength="80" autocomplete="off" placeholder="Type a message"><button class="btn main">Send</button></form>
+</div></section>
+<div id="features"><section class="feat"><div><h2>React to what matters</h2><p><code>/reacto mode</code> adds extra emojis when a message fits.</p><ul><li>Keywords and phrases, up to 25 per channel</li><li>Pictures, videos and files</li><li>Messages with text only</li></ul></div><img src="/topgg/modes.webp" alt="A card in Discord: the Keyword Match mode is set for good morning and hello" width="1000" height="840" loading="lazy"></section>
+<section class="feat flip"><div><h2>A little surprise each time</h2><p>Give Reacto a list of up to 10 emojis and it picks one for each message.</p><ul><li>Turn on <code>pick_random</code> in <code>/reacto setup</code></li><li>Works together with the modes above</li></ul></div><img src="/topgg/random.webp" alt="Messages in an introductions channel, each with a different emoji" width="1000" height="840" loading="lazy"></section>
+<section class="feat"><div><h2>Set it once for a whole category</h2><p>Every channel inside follows the category, and threads follow their channel.</p><ul><li>Channels, threads, forums and categories</li><li>Give one channel its own emojis and they win</li></ul></div><img src="/topgg/where.webp" alt="The Reacto settings card, listing a category and three channels" width="1000" height="840" loading="lazy"></section>
+<section class="feat flip"><div><h2>Quiet when you want it</h2><p>Pause one channel or the whole server. Your settings stay.</p><ul><li>A cooldown for busy channels, up to an hour</li><li>Skip chosen members and roles</li></ul></div><img src="/topgg/pause.webp" alt="Cards for paused reactions, a cooldown and resumed reactions" width="1000" height="840" loading="lazy"></section>
+</div>
+<section class="how"><h2>Ready in three steps</h2><ol><li><b>Add the bot</b><span>Add Reacto to your server.</span></li><li><b>Pick a channel</b><span>Run <code>/reacto setup</code>, choose the channel and type your emojis.</span></li><li><b>Send a message</b><span>The reactions appear on it.</span></li></ol></section>
+<section class="cmds" id="commands"><h2>Commands</h2><dl><div><dt><code>/reacto setup</code></dt><dd>Pick a channel and the emojis for every message</dd></div><div><dt><code>/reacto mode</code></dt><dd>Add emojis for keywords, pictures or text only</dd></div><div><dt><code>/reacto list</code></dt><dd>See every setting in the server</dd></div><div><dt><code>/reacto clear</code></dt><dd>Remove a channel, or one part of its settings</dd></div><div><dt><code>/reacto cooldown</code></dt><dd>Wait between messages that get reactions</dd></div><div><dt><code>/reacto ignore</code></dt><dd>Skip a member or a role</dd></div><div><dt><code>/reacto pause</code></dt><dd>Stop reacting in a channel or the whole server</dd></div><div><dt><code>/reacto resume</code></dt><dd>Start reacting again</dd></div><div><dt><code>/reacto export</code></dt><dd>Save the settings to a file</dd></div><div><dt><code>/reacto import</code></dt><dd>Bring them back from that file</dd></div></dl></section>
+<section class="faq"><h2>Good to know</h2><details><summary>Is it free?</summary><p>Yes. Every feature is free.</p></details><details><summary>Does it save our messages?</summary><p>No. In channels you set up, each message is checked in the moment to decide on a reaction, and is not saved. Reacto keeps your settings: channels, emojis, keywords and who to skip.</p></details><details><summary>Which permissions does it need?</summary><p>View Channels, Read Message History, Add Reactions and Use External Emojis. It never asks for Administrator.</p></details><details><summary>Who can change the settings?</summary><p>People with Manage Channels. Only they see the replies.</p></details><details><summary>It isn't reacting. What can I check?</summary><p>Make sure Reacto can see the channel and add reactions there, then look at <code>/reacto list</code> for a pause or a cooldown. It reacts to new messages only, not old ones. Still stuck? Ask in the <a href="https://discord.gg/rRzhp3r4vb">support server</a>.</p></details><details><summary>What happens if I remove it?</summary><p>Your server's settings are deleted when Reacto leaves. Use <code>/reacto export</code> first if you want to keep a copy.</p></details></section>
+<section class="end"><h2>Which emoji fits your server?</h2><p>Pick one and let Reacto do the rest.</p><a class="btn main" href="https://discord.com/oauth2/authorize?client_id=1092837954466107501">Add to Discord</a></section>
+</main>
+<footer><span>Reacto is not made or endorsed by Discord.</span><nav><a href="/terms/">Terms of Service</a><a href="/privacy/">Privacy Policy</a><a href="https://discord.gg/rRzhp3r4vb">Support server</a></nav></footer>
+<script src="/demo.js"></script>
+</body>
+</html>
