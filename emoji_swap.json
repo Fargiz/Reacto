@@ -1,0 +1,23 @@
+{
+ "⚡": "rc_react",
+ "✅": "rc_ok",
+ "❌": "rc_error",
+ "⚠️": "rc_warn",
+ "📭": "rc_empty",
+ "🔇": "rc_ignore",
+ "⏸️": "rc_pause",
+ "▶️": "rc_resume",
+ "🎲": "rc_random",
+ "⏱️": "rc_cooldown",
+ "🎛️": "rc_settings",
+ "🔤": "rc_text",
+ "🔑": "rc_keyword",
+ "🖼️": "rc_media",
+ "📁": "rc_category",
+ "💬": "rc_forum",
+ "🧹": "rc_clear",
+ "💾": "rc_export",
+ "📥": "rc_import",
+ "⬅️": "rc_back",
+ "➡️": "rc_next"
+}

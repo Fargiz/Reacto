@@ -1,0 +1,12 @@
+# Secrets and people's data
+.env
+reacto_config.json*
+reacto.log*
+
+# Belongs to one Discord app only
+emoji_ids.json
+
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
