@@ -544,3 +544,35 @@ def test_web_pages():
         finally:
             await runner.cleanup()
     asyncio.run(run())
+
+
+# ── server count on top.gg ──
+def count_bot(monkeypatch, outcomes):
+    monkeypatch.setenv("TOPGG_TOKEN", "abc")
+    send = AsyncMock(side_effect=outcomes)
+    monkeypatch.setattr(r, "send_count", send)
+    me = NS(guilds=[1, 2, 3], is_ready=lambda: True, user=NS(id=9), sent_count=None)
+    return me, send
+
+
+def test_count_is_sent_once_until_it_changes(monkeypatch):
+    me, send = count_bot(monkeypatch, [[204, 200], [204, 200]])
+
+    async def run():
+        await r.Reacto.share_count.coro(me)
+        await r.Reacto.share_count.coro(me)
+        assert send.await_count == 1 and send.await_args.args[1:] == ("abc", 9, 3)
+        me.guilds.append(4)
+        await r.Reacto.share_count.coro(me)
+        assert send.await_count == 2 and me.sent_count == 4
+    asyncio.run(run())
+
+
+def test_count_is_retried_after_a_failure(monkeypatch):
+    me, send = count_bot(monkeypatch, [aiohttp.ClientError(), [204, 401], [204, 200]])
+
+    async def run():
+        for expected in (None, None, 3):
+            await r.Reacto.share_count.coro(me)
+            assert me.sent_count == expected
+    asyncio.run(run())

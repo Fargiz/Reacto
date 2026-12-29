@@ -23,6 +23,7 @@ Environment:
   DISCORD_TOKEN     required
   DATA_DIR          optional, where the config and log live (default: this folder)
   PORT, HOST        optional, serve the pages in web/ (terms, privacy) on this address
+  TOPGG_TOKEN       optional, sends the server count to top.gg
   DISCORD_GUILD_ID  optional, only used to remove per-server command copies that
                     older versions registered (they would show up as duplicates)
 """
@@ -43,10 +44,12 @@ from datetime import timedelta
 from logging.handlers import RotatingFileHandler
 from typing import Iterator, List, Optional, Tuple, Union
 
+import aiohttp
 import discord
 import emoji as emoji_lib
 from aiohttp import web
 from discord import app_commands
+from discord.ext import tasks
 from dotenv import load_dotenv
 
 from cards import COMMAND_IDS, brand, card, raw, small
@@ -354,6 +357,19 @@ async def start_web(host: str, port: int) -> web.AppRunner:
     return runner
 
 
+# ── Server count on top.gg ────────────────────
+async def send_count(http: aiohttp.ClientSession, token: str, bot_id: int, count: int) -> List[int]:
+    """Returns the status of each request. The public page still shows the count sent to the older address."""
+    body, statuses = {"server_count": count}, []
+    async with http.patch("https://top.gg/api/v1/projects/@me/metrics", json=body,
+                          headers={"Authorization": f"Bearer {token}"}) as res:
+        statuses.append(res.status)
+    async with http.post(f"https://top.gg/api/bots/{bot_id}/stats", json=body,
+                         headers={"Authorization": token}) as res:
+        statuses.append(res.status)
+    return statuses
+
+
 # ── Bot ───────────────────────────────────────
 class Reacto(discord.Client):
     def __init__(self) -> None:
@@ -366,6 +382,7 @@ class Reacto(discord.Client):
                          allowed_mentions=discord.AllowedMentions.none())
         self.tree = app_commands.CommandTree(self)
         self.last_reacted = {}  # channel ID -> (time, message ID), for cooldowns
+        self.sent_count = None  # the last server count top.gg accepted
 
     async def setup_hook(self) -> None:
         self.add_dynamic_items(CardButton)  # buttons keep working after a restart
@@ -384,6 +401,26 @@ class Reacto(discord.Client):
     async def on_ready(self) -> None:
         log.info("Reacto online as %s in %d server(s), %d channel(s) configured.",
                  self.user, len(self.guilds), sum(len(g["channels"]) for g in config.values()))
+
+        if os.getenv("TOPGG_TOKEN", "").strip() and not self.share_count.is_running():
+            self.share_count.start()
+
+    @tasks.loop(minutes=30)
+    async def share_count(self) -> None:
+        count = len(self.guilds)
+        if not self.is_ready() or not count or count == self.sent_count:
+            return
+        try:
+            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=20)) as http:
+                statuses = await send_count(http, os.getenv("TOPGG_TOKEN", "").strip(), self.user.id, count)
+        except (aiohttp.ClientError, asyncio.TimeoutError) as exc:
+            log.warning("Couldn't reach top.gg (tries again later): %s", type(exc).__name__)
+            return
+        if all(status < 300 for status in statuses):
+            self.sent_count = count
+            log.info("Sent the server count to top.gg: %d", count)
+        else:
+            log.warning("top.gg refused the server count (tries again later): %s", statuses)
 
     async def on_guild_remove(self, guild: discord.Guild) -> None:
         if str(guild.id) in config:
