@@ -49,7 +49,7 @@ from aiohttp import web
 from discord import app_commands
 from dotenv import load_dotenv
 
-from cards import brand, card, raw, small
+from cards import COMMAND_IDS, brand, card, raw, small
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(BASE_DIR, ".env"))
@@ -366,7 +366,7 @@ class Reacto(discord.Client):
         if port.isdigit():
             await start_web(os.getenv("HOST") or "127.0.0.1", int(port))
         try:
-            await self.tree.sync()
+            COMMAND_IDS.update({c.name: c.id for c in await self.tree.sync()})  # makes them clickable in cards
             log.info("Slash commands synced.")
             old_guild = os.getenv("DISCORD_GUILD_ID", "").strip()
             if old_guild.isdigit():
@@ -654,7 +654,7 @@ async def r_setup(interaction: discord.Interaction, channel: AnyChannel, emojis:
         fields.append(("Also active", ", ".join(map(describe_mode, entry["modes"]))))
     await interaction.response.send_message(view=card(
         "⚡ Reactions set up", "\n".join(lines + notes(interaction.guild_id, channel, entry)), fields=fields,
-        footer="" if entry["modes"] else "Optional: /reacto mode adds reactions only for some messages"),
+        footer="" if entry["modes"] else "Optional: `/reacto mode` adds reactions only for some messages"),
         ephemeral=True)
 
 

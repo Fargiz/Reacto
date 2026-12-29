@@ -439,6 +439,17 @@ def test_people_s_emojis_stay_theirs(monkeypatch):
     assert "✅" in text
 
 
+def test_commands_are_clickable(monkeypatch):
+    inter, ch = ctx()
+    assert "`/reacto setup`" in words(r.list_card(inter.guild))       # before Discord gave us the ID
+    monkeypatch.setitem(cards.COMMAND_IDS, "reacto", 123)
+    assert "</reacto setup:123>" in words(r.list_card(inter.guild))
+    call(r.r_setup, inter, ch, "👍")
+    assert "</reacto mode:123>" in said(inter)
+    call(r.r_mode, inter, ch, KW, "🎯", '"/reacto setup"')            # someone's keyword stays as typed
+    assert "`/reacto setup`" in said(inter)
+
+
 def test_every_code_emoji_is_drawn():
     with open(r.__file__, encoding="utf-8") as fh:
         source = fh.read().split("# ── Command helpers")[1]

@@ -23,6 +23,13 @@ def _load(name):
 IDS, SWAP = _load('emoji_ids.json'), _load('emoji_swap.json')
 _ORDER = sorted((e for e in SWAP if SWAP[e] in IDS), key=len, reverse=True)
 
+COMMAND_IDS = {}   # command name -> ID, filled in once Discord has the commands
+
+def _clickable(match) -> str:
+    """`/reacto setup` as a link that puts the command in the message box. Plain text until the ID is known."""
+    name = match[1]
+    return f"</{name}:{COMMAND_IDS[name.split()[0]]}>" if name.split()[0] in COMMAND_IDS else match[0]
+
 def raw(text: str) -> str:
     """Text from people, hidden from brand() until the bot's own emojis are in place."""
     return "\ue000" + text.encode().hex() + "\ue001"
@@ -31,6 +38,7 @@ def brand(text: str) -> str:
     """The bot's emojis in place of the standard ones. Until they're uploaded, the text stays as it is."""
     for std in _ORDER:
         text = text.replace(std, f"<:{SWAP[std]}:{IDS[SWAP[std]]}>")
+    text = re.sub(r"`/([a-z]+(?: [a-z]+)*)`", _clickable, text)
     return re.sub("\ue000([0-9a-f]*)\ue001", lambda m: bytes.fromhex(m[1]).decode(), text)
 
 def emoji(std: str):
