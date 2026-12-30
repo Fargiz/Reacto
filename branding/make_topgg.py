@@ -25,7 +25,11 @@ T = {'en': {
     'title': 'Every message gets the right emoji',
     'lead': 'Pick a channel and your emojis. Reacto adds them to new messages by itself, so memes, art and good news never sit there without a reaction.',
     'add': 'Add to Discord', 'site': 'Website', 'support': 'Support',
-    'facts': ['Free', 'Set up with one command', 'Your own emojis work too', "Messages aren't saved"],
+    'facts': [  # icon (site/topgg/fact-NAME.svg), title, line below
+        ('free', 'Free', 'Every feature is included'),
+        ('command', 'One command', '/reacto setup gets you going'),
+        ('emoji', 'Your own emojis', "Your server's emojis work too"),
+        ('private', 'Private', "Messages aren't saved")],
     'features': [
         ('EVERY MESSAGE', 'Reactions that add themselves.', 'Run /reacto setup once and new messages in that channel get your emojis.',
          ['1 to 3 emojis on each message', "Normal emojis or your server's own", "Skips other bots' messages"]),
@@ -74,8 +78,10 @@ CSS = """
 .pg .btn{display:inline-block;padding:11px 20px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid var(--line);background:var(--card2);color:var(--t)}
 .pg .btn.main{background:var(--btn);color:%(ON_ACCENT)s;border-color:transparent}
 .pg .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 30px}
-.pg .facts div{text-align:center;padding:12px 8px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;font-size:14px}
-.pg .facts div::before{content:'\\2713';display:block;color:var(--g);font-weight:800;margin-bottom:2px}
+.pg .fact{display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.pg .fact img{box-sizing:content-box;width:26px;height:26px;padding:11px;margin:0;border-radius:14px;background:var(--btn);flex:none;align-self:flex-start}
+.pg .fact strong{display:block;font-size:19px;font-weight:800;line-height:1.25;color:#fff}
+.pg .fact span{display:block;color:var(--t2);font-size:15px;line-height:1.4}
 .pg .feat{display:grid;grid-template-columns:1fr 1.15fr;gap:26px;align-items:center;padding:26px;margin:0 0 16px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
 .pg .feat.flip .words{order:2}
 .pg .feat.solo{grid-template-columns:1fr 1fr;border-color:rgba(%(GLOW)s,.35)}
@@ -100,6 +106,7 @@ CSS = """
 .pg .cta p{color:var(--t2);margin:0 0 16px}
 @media (max-width:760px){.pg h1{font-size:26px}.pg .facts{grid-template-columns:1fr 1fr}.pg .feat,.pg .feat.solo{grid-template-columns:1fr;padding:20px}
 .pg .feat.flip .words{order:0}.pg .steps{grid-template-columns:1fr}}
+@media (max-width:520px){.pg .facts{grid-template-columns:1fr}.pg .fact{flex-direction:row;align-items:center;gap:15px;padding:15px}.pg .hero{padding-inline:12px}.pg .btns{gap:7px}.pg .btns .btn{padding:11px;font-size:14px}}
 """
 CUSTOM_CSS = """/* The long description brings its own design. This only clears top.gg's box around it. */
 .entity-content-wrapper {
@@ -117,7 +124,8 @@ def block(code, direction):
     out = [f'<div class="lb pg-{code}{" rtl" if direction == "rtl" else ""}" lang="{code}">',
            f'<section class="hero"><img src="{LOGO}" alt="{e(NAME)}"><p class="eyebrow">{e(t["eyebrow"])}</p><h1>{e(t["title"])}</h1>'
            f'<p class="lead">{e(t["lead"])}</p><div class="btns">{link(ADD, t["add"], " main")}{link(SITE + "/", t["site"])}{link(SUPPORT, t["support"])}</div></section>',
-           '<div class="facts">' + ''.join(f'<div>{e(f)}</div>' for f in t['facts']) + '</div>']
+           '<div class="facts">' + ''.join(
+               f'<div class="fact"><img src="{PICS}fact-{icon}.svg" alt=""><div><strong>{e(a)}</strong><span>{e(b)}</span></div></div>' for icon, a, b in t['facts']) + '</div>']
     for n, ((eyebrow, title, text, items), pic) in enumerate(zip(t['features'], PICTURES, strict=True)):
         words = f'<p class="eyebrow">{e(eyebrow)}</p><h2>{e(title)}</h2><p>{e(text)}</p>'
         points = '<ul>' + ''.join(f'<li>{e(i)}</li>' for i in items) + '</ul>'

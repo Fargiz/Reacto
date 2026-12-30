@@ -21,3 +21,31 @@ form.addEventListener("submit", event => {
   box.value = "";
   chosen().forEach((b, i) => setTimeout(() => { const s = make("span", b.textContent + " 1"); s.className = "r new"; re.append(s); }, 450 + i * 350));
 });
+
+// Tap a command to copy it.
+const commands = document.querySelectorAll(".cmds dt code");
+const said = Object.assign(make("p", "Tap a command to copy it."), { className: "tip" });
+said.setAttribute("aria-live", "polite");
+document.querySelector(".cmds h2").after(said);
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* older browsers: below */ }
+  const area = Object.assign(make("textarea", text), { className: "hide", readOnly: true });
+  document.body.append(area); area.select();
+  const ok = document.execCommand("copy"); area.remove(); return ok;
+}
+for (const code of commands) {
+  const text = code.textContent, button = make("button", ""), label = make("span", text);
+  button.type = "button"; button.className = "copy"; button.setAttribute("aria-label", "Copy " + text);
+  button.append(label);
+  button.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M15 9V6.500A2.500 2.500 0 0 0 12.500 4h-6A2.500 2.500 0 0 0 4 6.500v6A2.500 2.500 0 0 0 6.500 15H9"/></svg>');
+  let timer;
+  button.addEventListener("click", async () => {
+    const ok = await copy(text);
+    label.textContent = ok ? "Copied" : text;
+    said.textContent = ok ? text + " is copied. Paste it in Discord." : "Copying didn't work here. Type " + text + " in Discord.";
+    button.classList.toggle("done", ok);
+    clearTimeout(timer);
+    timer = setTimeout(() => { label.textContent = text; button.classList.remove("done"); }, 1600);
+  });
+  code.replaceWith(button);
+}
