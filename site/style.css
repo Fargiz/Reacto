@@ -9,11 +9,11 @@ h1 { font-size: clamp(2.3rem, 4.7vw, 3.5rem); font-weight: 800; letter-spacing: 
 h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); font-weight: 800; letter-spacing: -.01em; }
 code { background: #232a63; color: #cfe0ff; border-radius: 6px; padding: .1em .4em; font: 600 .9em Nunito, sans-serif; white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; border-radius: 8px; }
-.top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: .7rem max(1.25rem, calc((100% - 1160px) / 2 + 1.25rem)); background: rgba(7, 8, 22, .88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem max(1.25rem, calc((100% - 1160px) / 2 + 1.25rem)); background: rgba(7, 8, 22, .88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .top nav { display: flex; align-items: center; gap: 1.4rem; }
 .top nav a:not(.btn) { color: var(--soft); text-decoration: none; font-weight: 600; }
 .top nav a:not(.btn):hover { color: #fff; }
-.top .btn { padding: .5rem 1rem; }
+.top .btn { padding: .5rem 1rem; white-space: nowrap; }
 .brand { display: flex; align-items: center; gap: .6rem; color: #fff; font-weight: 800; font-size: 1.25rem; text-decoration: none; }
 .brand img { border-radius: 50%; }
 .btn { display: inline-block; padding: .75rem 1.35rem; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: #fff; font: 700 1rem Nunito, sans-serif; text-decoration: none; cursor: pointer; }
@@ -67,5 +67,6 @@ footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; } footer a { col
   .hero { gap: 2.5rem; padding-block: 3rem; } .feat { gap: 1.5rem; padding-block: 2.2rem; } .flip img { order: 0; }
   .how ol { gap: 1.5rem; } .end { padding-block: 4.5rem; }
 }
-@media (max-width: 480px) { #log { height: 22.5rem; } .top nav { gap: .9rem; } .cmds div { flex-direction: column; gap: .3rem; } }
+@media (max-width: 480px) { #log { height: 22.5rem; } .top nav a:not(.btn) { display: none; } .cmds div { flex-direction: column; gap: .3rem; } }
+@media (max-width: 319px) { .top { gap: .6rem; padding: .7rem .8rem; } .top .btn { padding: .45rem .7rem; font-size: .85rem; } .brand { font-size: 1.05rem; } .brand img { width: 30px; height: 30px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .re .new { animation: none; } }
