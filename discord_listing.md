@@ -9,7 +9,7 @@ Shows on the bot's profile.
 ```
 Adds emoji reactions to messages by itself, in the channels you choose. Every message, only some, or one random emoji each time.
 
-Start with /reacto setup
+Start with </reacto setup:1587362650172690432>
 Help: https://discord.gg/rRzhp3r4vb
 ```
 
